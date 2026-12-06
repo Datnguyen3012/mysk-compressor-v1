@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131d">
+  <title>MYSK Compressor — File tools, made simple</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="MYSK Compressor trang chủ">
+      <span class="brand-mark">M</span>
+      <span>MYSK<span class="brand-light"> COMPRESSOR</span></span>
+    </a>
+    <span class="privacy"><span class="status-dot"></span> Xử lý trực tiếp trên thiết bị</span>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow"><span class="eyebrow-line"></span> SIMPLE FILE TOOLS</div>
+      <h1>Nhẹ tệp tin.<br><span>Nhanh quy trình.</span></h1>
+      <p class="hero-copy">Nén nhiều tệp thành một file ZIP hoặc giải nén ZIP ngay trên trình duyệt. Không cần tải tệp lên máy chủ.</p>
+    </section>
+
+    <section class="workspace" aria-label="Công cụ xử lý tệp">
+      <div class="tabs" role="tablist" aria-label="Chế độ">
+        <button class="tab active" id="compressTab" role="tab" aria-selected="true" data-mode="compress"><span class="tab-icon">↘</span> Nén ZIP</button>
+        <button class="tab" id="extractTab" role="tab" aria-selected="false" data-mode="extract"><span class="tab-icon">↗</span> Giải nén ZIP</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-heading">
+          <div>
+            <div class="panel-kicker" id="modeKicker">CREATE ARCHIVE</div>
+            <h2 id="panelTitle">Gom tệp thành một ZIP</h2>
+            <p id="panelDescription">Chọn một hoặc nhiều tệp, hoặc chọn cả thư mục.</p>
+          </div>
+          <div class="file-symbol" id="fileSymbol">ZIP</div>
+        </div>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Chọn tệp">
+          <input id="fileInput" type="file" multiple hidden>
+          <input id="folderInput" type="file" webkitdirectory directory multiple hidden>
+          <div class="upload-icon" id="uploadIcon">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16.5v2A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5v-2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <h3 id="dropTitle">Thả tệp của bạn vào đây</h3>
+          <p id="dropSub">hoặc <button class="text-button" id="browseButton" type="button">chọn tệp từ thiết bị</button></p>
+          <div class="drop-actions" id="dropActions">
+            <button class="secondary-button" id="chooseFiles" type="button">＋ Chọn tệp</button>
+            <button class="secondary-button" id="chooseFolder" type="button">▦ Chọn thư mục</button>
+          </div>
+          <div class="format-note" id="formatNote">Hỗ trợ mọi loại tệp · Tạo tệp ZIP</div>
+        </div>
+
+        <div class="selected-area hidden" id="selectedArea">
+          <div class="selected-top">
+            <div><span class="section-label">DANH SÁCH TỆP</span><span class="file-count" id="fileCount">0 tệp</span></div>
+            <button class="clear-button" id="clearButton" type="button">Xóa danh sách</button>
+          </div>
+          <div class="file-list" id="fileList"></div>
+          <div class="size-line"><span>Tổng dung lượng</span><strong id="totalSize">0 B</strong></div>
+        </div>
+
+        <div class="settings-row" id="settingsRow">
+          <div class="setting-copy"><strong>Mức nén</strong><span>Chọn tốc độ hoặc độ nén cao hơn</span></div>
+          <select id="compressionLevel" aria-label="Mức nén">
+            <option value="1">Nhanh nhất</option>
+            <option value="5" selected>Cân bằng</option>
+            <option value="9">Tối đa</option>
+          </select>
+        </div>
+
+        <div class="progress-wrap hidden" id="progressWrap">
+          <div class="progress-meta"><span id="progressLabel">Đang xử lý…</span><strong id="progressPercent">0%</strong></div>
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+
+        <div class="result hidden" id="resultBox" aria-live="polite">
+          <div class="result-icon">✓</div>
+          <div class="result-content">
+            <strong id="resultTitle">Hoàn tất!</strong>
+            <span id="resultMessage"></span>
+          </div>
+          <button class="download-button" id="downloadButton" type="button">Tải xuống ↓</button>
+        </div>
+
+        <button class="primary-button" id="actionButton" type="button" disabled>
+          <span id="actionLabel">Nén thành ZIP</span><span class="button-arrow">→</span>
+        </button>
+        <p class="footnote" id="footnote">Tệp được xử lý trong trình duyệt của bạn. Dung lượng và tốc độ phụ thuộc vào thiết bị.</p>
+      </div>
+    </section>
+
+    <section class="feature-strip">
+      <div class="feature"><span class="feature-icon">⌁</span><div><strong>Riêng tư</strong><span>Tệp không gửi lên máy chủ</span></div></div>
+      <div class="feature"><span class="feature-icon">◷</span><div><strong>Đơn giản</strong><span>Không cần tạo tài khoản</span></div></div>
+      <div class="feature"><span class="feature-icon">↗</span><div><strong>Miễn phí</strong><span>Dùng ngay trên trình duyệt</span></div></div>
+    </section>
+    <footer><span>© 2026 MYSK Compressor</span><span>BUILT FOR EVERYDAY FILES</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>
